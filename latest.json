@@ -1,5 +1,5 @@
 {
-  "version": "1.0.4",
+  "version": "2.0.0",
   "url": "https://github.com/Bakr922002/Barq-Updates/releases/latest/download/Barq-Setup.exe",
-  "notes": "DXF Project Builder: ETABS 'too close' warnings avoided at Create DXF (curved slab edges follow their curved beams), checks before Build for what matters (Torsion for curved beams, Transfer for beams and slabs carrying planted columns or walls, short columns), Layer Loads per storey with each load's look on the plan, one model from column to column, and many fixes in the tables and the plan windows."
+  "notes": "Barq 2.0.0: the CAD drawing is read as you drew it — multilines as exploded, beam marks inside a beam, the X in a void ignored, walls at their drawn length with closed corners; Link keeps every member as drawn and only draws the links (beams stop at the column face), Center to Center keeps its allowance; slabs always cut at beam level; Range/Connect joins what is inside the ring (move the ring with its handle); Create DXF is fast again; the Build check lists only Torsion and Transfer. From this version on Barq must always be the latest; versions before 2.0.0 stop on 5 December 2026."
 }
