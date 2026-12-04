@@ -1,0 +1,137 @@
+{
+"files": {
+"audio/common.json": {
+"sha1": "bfd327ac688ce05795113adc99fcff036649062a",
+"size": 1526809
+},
+"audio/s1.json": {
+"sha1": "030dfd8017a88171d8c1bae21377ef30428bcdf4",
+"size": 2207881
+},
+"audio/s2.json": {
+"sha1": "280bdbc91a7aea7627f3166ffc3d7ed3a2c6691b",
+"size": 1630259
+},
+"audio/s3.json": {
+"sha1": "2c599ca990fa1a34bb356120b295a427b5318fc8",
+"size": 2259451
+},
+"audio/s4.json": {
+"sha1": "113046339d4d2034fab195f11f8fcc73480019e3",
+"size": 3133636
+},
+"audio/s5.json": {
+"sha1": "be253ba7275740d20630d037295d65762667f0f2",
+"size": 2047564
+},
+"audio/s6.json": {
+"sha1": "ba25b1e8ff3fad2438ef982e4f5f318a837ab4ca",
+"size": 2191133
+},
+"audio/s7.json": {
+"sha1": "7cdf45cf1527985c3fbb800a7b6d30041e70a832",
+"size": 1665558
+},
+"audio/s8.json": {
+"sha1": "b7437dca0a381ba372a7650477cd2a21d06456f8",
+"size": 2609078
+},
+"audio/w.json": {
+"sha1": "232504f51f73186f07740c95818e496d201a2bd5",
+"size": 16070274
+},
+"audio/x1.json": {
+"sha1": "c0021ab2e7b5337f0148b90490570ae8d6dc900a",
+"size": 2756303
+},
+"audio/x2.json": {
+"sha1": "531c737d1fd2e9e4479dd3e7e1cbe0eded9b50f5",
+"size": 2127077
+},
+"audio/x3.json": {
+"sha1": "658a68facf74f888e62ac5998d6157ccc503de02",
+"size": 2767037
+},
+"audio/x4.json": {
+"sha1": "d6c0febca3966c1bbb02d8517c1eb6f04de2bc99",
+"size": 4191662
+},
+"audio/x5.json": {
+"sha1": "6bb42606c41a693b242333b4cf4b8510f3291986",
+"size": 2588220
+},
+"audio/x6.json": {
+"sha1": "47e5b25cd1c869a2e1db61592fda0533957864ba",
+"size": 2255481
+},
+"audio/x7.json": {
+"sha1": "915d8d9cf8618763362b89cd97d853253696f850",
+"size": 2538638
+},
+"audio/x8.json": {
+"sha1": "6e430aa4b6e908a671de8bf3fb50b778cd5ec49a",
+"size": 3241741
+},
+"data.js": {
+"sha1": "0988c88e6f7f252c327c645508704a07698b8a90",
+"size": 94510
+},
+"emoji.json": {
+"sha1": "b0490f1839476119afd0e24ce67d19723457ff93",
+"size": 580123
+},
+"extras.js": {
+"sha1": "b6d22e6721c74b4dd9dc05f42337b17624efa73a",
+"size": 198984
+},
+"flags.json": {
+"sha1": "77ed6eb68adc87dfe6d98c48c42943edba36ba43",
+"size": 22259
+},
+"fonts.css": {
+"sha1": "4b52f5478a564c04ff1a0ad0f5f91e6718ce1a6e",
+"size": 9898
+},
+"fonts/f1.woff2": {
+"sha1": "4db0462067345fe6ce530c3de39ff70ebb7d2a4d",
+"size": 30636
+},
+"fonts/f2.woff2": {
+"sha1": "ac6706ae578b90a94d42cc79f24bff97a59f99fb",
+"size": 13060
+},
+"fonts/f3.woff2": {
+"sha1": "e8a2785222885b2ade45c05ee69b34092f3244da",
+"size": 76868
+},
+"fonts/f4.woff2": {
+"sha1": "88c2e708708be824e65887be870972a05869b34e",
+"size": 27832
+},
+"fonts/f5.woff2": {
+"sha1": "622cf4574f157abe90d837b14795c970ae247c46",
+"size": 22764
+},
+"fonts/f6.woff2": {
+"sha1": "62b3bfa4ca5d56b7e862742325304097271605f4",
+"size": 11164
+},
+"fonts/f7.woff2": {
+"sha1": "6f49068281b4419a86fe37f0947ef4b62ab4b061",
+"size": 31392
+},
+"index.html": {
+"sha1": "90fc969c7316873c9bfbbca90cc48a1572f90d9b",
+"size": 147964
+},
+"parts.json": {
+"sha1": "15998a5eb8ce565a39ef81d20c3ea408e44a7ada",
+"size": 17441
+},
+"shim.js": {
+"sha1": "346842a7df3d7813d39d8dfe69ded3c4e672c9f7",
+"size": 1654
+}
+},
+"version": 1796350437
+}
