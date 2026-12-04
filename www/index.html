@@ -382,6 +382,41 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:600}
 .ai-out{white-space:pre-wrap;background:var(--surface-2);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px;min-height:20px}
 .mic{width:96px;height:96px;border-radius:50%;border:none;background:var(--red-soft);color:var(--red);display:inline-grid;place-items:center}
 .mic svg{width:40px;height:40px} .mic.on{background:var(--red);color:#fff}
+.rt-steps{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 14px}
+.rt-steps i{flex:0 0 14px;height:2px;background:var(--line)}
+.rt-step{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px}
+.rt-step span{display:inline-grid;place-items:center;min-width:20px}
+.rt-step.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rt-step.done{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.rt-text{margin-top:12px}
+.rt-text.blur{filter:blur(6px);user-select:none}
+.rt-l{margin:0 0 8px;padding:6px 10px;border-radius:10px;line-height:1.9}
+.rt-l .fr,.rt-sh .fr{font-family:var(--f-fr);font-size:17px}
+.rt-l.now,.rt-sh.now{background:var(--blue-soft)}
+.rt-sh{display:flex;align-items:flex-start;gap:8px;padding:8px;border-radius:12px;border-bottom:1px solid var(--line)}
+.rt-sh .say.ico{flex:none}
+.rt-mic.on{background:var(--red);color:#fff;border-color:var(--red)}
+.rt-res .answer-line{font-family:var(--f-fr);margin-top:4px}
+.rt-read .rt-w{cursor:pointer;border-radius:4px;padding:0 1px}
+.rt-read .rt-w:hover{background:var(--surface-2)}
+.rt-read .rt-w[data-on]{background:var(--amber-soft);color:var(--amber);font-weight:600}
+.rt-h{font-size:15px;margin:14px 0 8px}
+.rt-grid{width:100%;border-collapse:collapse}
+.rt-grid th{font-size:13px;color:var(--ink-3);font-weight:500;text-align:right;padding:6px}
+.rt-grid td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+.rt-boxes{display:flex;gap:6px;direction:ltr;justify-content:flex-end}
+.rt-box{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);background:var(--surface)}
+.rt-box.on{background:var(--green);border-color:var(--green)}
+.rt-box.on::after{content:'✓';color:#fff;font-size:14px;line-height:1}
+.rt-ok{color:var(--green)}
+.rt-wbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rt-wbar .chip.rt-done{background:var(--green-soft);color:var(--green);border-color:transparent}
+.rt-q{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.rt-in{display:flex;gap:8px;align-items:center;margin:8px 0}
+.rt-in textarea{flex:1;min-height:52px;font-family:var(--f-fr);font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface-2);color:var(--ink);resize:vertical}
+.rt-out{margin-top:8px}
+.rt-model{background:var(--surface-2);border-radius:10px;padding:8px 10px;margin-top:6px}
+
 
 /* timer panel */
 .tpanel{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:calc(14px + env(safe-area-inset-left,0px));background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;width:min(300px,calc(100vw - 28px));box-shadow:0 10px 30px rgba(10,15,40,.18);z-index:20}
@@ -531,6 +566,7 @@ details.rv summary .cnt{font-size:12px;padding:1px 8px;border-radius:999px;backg
 <script src="shim.js"></script>
 <script src="data.js"></script>
 <script src="extras.js"></script>
+<script src="rts.js"></script>
 <script>
 (() => {
 const C = window.COURSE, X = window.EXTRAS;
@@ -742,6 +778,7 @@ function merge(r){
   P.days = [...new Set([...(P.days || []), ...(r.days || [])])].sort();
   for (const [d, s] of Object.entries(r.time || {})) P.time[d] = Math.max(P.time[d] || 0, s);
   if (r.pomo) P.pomo = r.pomo;
+  if (r.rts) P.rts = Object.assign({}, r.rts, P.rts || {});
 }
 const CAP = { db: null, user: null, sample: null, dict: null };
 async function connect(){
@@ -884,7 +921,7 @@ function drawTimer(){
 // ================= routing =================
 function render(){
   const h = (location.hash || '#home').slice(1);
-  document.body.classList.toggle('wide', /^[sgrxdmq]\d+$/.test(h));
+  document.body.classList.toggle('wide', /^[sgrxdmqp]\d+$/.test(h));
   { const mm = /^[a-z](\d+)$/.exec(h); if (mm && +mm[1] !== lastN) { if (lastN) filterGroup = -1; lastN = +mm[1]; } }
   if (quizState) return renderQuiz();
   let m;
@@ -895,6 +932,7 @@ function render(){
   if ((m = /^r(\d+)$/.exec(h)) && sess(+m[1])) return renderReview(+m[1]);
   if ((m = /^d(\d+)$/.exec(h)) && X.dialogues[m[1]]) return renderDialogue(+m[1]);
   if ((m = /^x(\d+)$/.exec(h)) && sess(+m[1])) return renderExercises(+m[1]);
+  if ((m = /^p(\d+)$/.exec(h)) && X.dialogues[m[1]]) return renderRts(+m[1]);
   if (h === 'topics') return renderTopics();
   renderHome();
 }
@@ -928,6 +966,11 @@ function renderHome(){
       <div><h2>${due.length ? 'مراجعة النهارده: ' + due.length + ' كلمة' : 'مفيش مراجعة النهارده'}</h2>
       <p>${due.length ? 'الكلمات اللي حان وقت مراجعتها عشان ما تنساهاش.' : 'كمّل الحصة 6، أو اختبر نفسك على حصة قديمة.'}</p></div>
       ${due.length ? `<button class="btn" data-act="review">ابدأ المراجعة</button>` : `<a class="btn" href="#s6">كمّل الحصة 6</a>`}
+    </section>
+    <section class="card"><div class="head2"><h2>🗣️ اقرا واتكلم</h2><span class="muted small">اسمع، ردّد، اقرا، وبعدين اتكلم</span></div>
+      <p class="small muted" style="margin:0 0 10px">كل حصة ليها جلسة: تسمع الحوار وترده، تقراه، وبعدين تستخدم أهم 5 كلمات في الكلام لحد ما كل كلمة تتقال 5 مرات.</p>
+      <div class="tiles">${[1,2,3,4,5,6,7,8].filter(n => X.dialogues[n] && (window.RTS || {})[n]).map(n => { const r = (P.rts || {})[n] || {}; const w = window.RTS[n].w; const used = w.reduce((a, x) => a + Math.min(5, (r.g || {})[x[0]] || 0), 0);
+        return `<a class="tile" style="text-decoration:none" href="#p${n}"><span class="num-badge">${n}</span><span><b>${esc(X.dialogues[n].title)}</b><small>${used ? used + ' / ' + w.length * 5 + ' استخدام' : 'لسه ما بدأتش'}</small></span></a>`; }).join('')}</div>
     </section>
     ${focus.length ? `<section class="focus"><h3>ركّز على دول</h3><div class="chips">${focus.map(i => `<button class="chip fr" data-say="${esc(i.key)}" data-lang="fr" title="${esc(i.ar)}">${esc(i.fr)}</button>`).join('')}</div>
       <div style="margin-top:8px"><button class="btn small" data-act="quiz-focus">اختبرني فيهم</button></div></section>` : ''}
@@ -1018,7 +1061,7 @@ function quizWrap(html){
 
 const CARD_GUIDE = `<div class="legend"><span class="lm">مذكر (le / un)</span><span class="lf">مؤنث (la / une)</span><span class="lg">محفوظة</span><span class="la">بتتعلمها</span></div><p class="small muted">سطر القراءة تحت كل كلمة: <span class="w-read fr" style="display:inline">ré<span class="dash">-</span>veil<span class="sl">le</span></span> · الشرطة بتفصل المقاطع، و<span class="w-read" style="display:inline"><span class="sl">الرمادي المشطوب</span></span> مش بيتنطق، و<span class="w-read" style="display:inline"><span class="nz">الأزرق</span></span> صوت أنفي (الـ n مش بتتنطق كاملة).</p>`;
 // ================= session shell: side tabs =================
-const TABS = [['s', '📖', 'الكلمات'], ['m', '🗺️', 'الخرايط'], ['g', '📐', 'القواعد'], ['-'], ['q', '🎯', 'اختبار'], ['r', '🔁', 'مراجعة'], ['x', '✍️', 'تمارين'], ['d', '🎧', 'حوار']];
+const TABS = [['s', '📖', 'الكلمات'], ['m', '🗺️', 'الخرايط'], ['g', '📐', 'القواعد'], ['-'], ['q', '🎯', 'اختبار'], ['r', '🔁', 'مراجعة'], ['x', '✍️', 'تمارين'], ['d', '🎧', 'حوار'], ['p', '🗣️', 'اقرا واتكلم']];
 let lastN = 0;
 const PART_TABS = 'smqrx';
 const partItems = (n) => filterGroup >= 0 && sess(n).groups[filterGroup] ? itemsOfGroup(n, filterGroup) : itemsOf(n);
@@ -1026,11 +1069,11 @@ const partSuffix = (n) => filterGroup >= 0 && sess(n).groups[filterGroup] ? ' ·
 function shell(n, tab, inner){
   const s = sess(n); const c = counts(itemsOf(n)); const all = partItems(n);
   const due = all.filter(i => isDue(i.key)).length;
-  const cnt = { s: all.length, m: s.groups.length, g: (X.grammar[n] || []).length, q: '', r: due, x: '', d: X.dialogues[n] ? X.dialogues[n].lines.length : '' };
+  const cnt = { s: all.length, m: s.groups.length, g: (X.grammar[n] || []).length, q: '', r: due, x: '', d: X.dialogues[n] ? X.dialogues[n].lines.length : '', p: '' };
   const sub = (k) => (k === tab && PART_TABS.includes(k)) ? `<div class="snav-sub"><button data-sub="${n}" data-g="-1" aria-pressed="${filterGroup < 0}">الكل</button>${s.groups.map((g, gi) => `<button data-sub="${n}" data-g="${gi}" aria-pressed="${filterGroup === gi}">${esc(g.ar)}</button>`).join('')}</div>` : '';
-  const nav = TABS.filter(t => t[0] !== 'd' || X.dialogues[n]).map(([k, ic, l]) => k === '-' ? '<div class="snav-sep"></div>' : `<div class="snav-item ${k === tab ? 'on' : ''}"><a href="#${k}${n}" ${k === tab ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${ic}</span>${l}${cnt[k] !== '' ? `<span class="cnt ${k === 'r' && due ? 'due' : ''}">${cnt[k]}</span>` : ''}</a>${sub(k)}</div>`).join('');
+  const nav = TABS.filter(t => !'dp'.includes(t[0]) || X.dialogues[n]).map(([k, ic, l]) => k === '-' ? '<div class="snav-sep"></div>' : `<div class="snav-item ${k === tab ? 'on' : ''}"><a href="#${k}${n}" ${k === tab ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${ic}</span>${l}${cnt[k] !== '' ? `<span class="cnt ${k === 'r' && due ? 'due' : ''}">${cnt[k]}</span>` : ''}</a>${sub(k)}</div>`).join('');
   let jump = '';
-  for (let k = 1; k <= 8; k++) jump += sess(k) ? `<a href="#${tab === 'd' && !X.dialogues[k] ? 's' : tab}${k}" ${k === n ? 'aria-current="true"' : ''} title="${esc(sess(k).ar)}">${k}</a>` : `<span title="لسه ما اتضافتش">${k}</span>`;
+  for (let k = 1; k <= 8; k++) jump += sess(k) ? `<a href="#${'dp'.includes(tab) && !X.dialogues[k] ? 's' : tab}${k}" ${k === n ? 'aria-current="true"' : ''} title="${esc(sess(k).ar)}">${k}</a>` : `<span title="لسه ما اتضافتش">${k}</span>`;
   return `<nav class="crumbs"><a href="#home">→ الرئيسية</a><span class="muted small">المستوى A0</span></nav>
     <div class="s-shell"><aside class="side" aria-label="أقسام الحصة">
       <div class="side-box info"><div class="side-t">La séance ${n}</div><div class="side-h">${esc(s.ar)}</div>
@@ -1566,9 +1609,9 @@ async function aiCheck(){
   const b = document.getElementById('aiBtn'); if (b) b.disabled = false; const st = document.getElementById('aiStop'); if (st) st.hidden = true;
 }
 function wireDictation(d){
-  d.onFinal(({ text }) => { exState.heard = ((exState.heard || '') + text).trim(); showHeard(); });
-  d.onPartial(({ text }) => { const o = document.getElementById('micOut'); if (o && text) o.innerHTML = `<span class="muted fr">${esc(text)}…</span>`; });
-  d.onState(({ state, reason }) => { const b = document.getElementById('micBtn'); if (b) b.classList.toggle('on', state !== 'idle');
+  d.onFinal(({ text }) => { if (rtMic) { rtMic.heard = (rtMic.heard + ' ' + text).trim(); rtMic.onText(text, true); return; } exState.heard = ((exState.heard || '') + text).trim(); showHeard(); });
+  d.onPartial(({ text }) => { if (rtMic) return; const o = document.getElementById('micOut'); if (o && text) o.innerHTML = `<span class="muted fr">${esc(text)}…</span>`; });
+  d.onState(({ state, reason }) => { if (rtMic) { const m = rtMic; m.btn.classList.toggle('on', state !== 'idle'); if (state === 'idle') setTimeout(() => { if (rtMic === m) rtMic = null; }, 1500); if (state === 'idle' && reason && !['stopped','viewer_stopped','hidden'].includes(reason)) toast(reason === 'not_granted' ? 'المايك مش مسموح.' : 'المايك ما اشتغلش.'); return; } const b = document.getElementById('micBtn'); if (b) b.classList.toggle('on', state !== 'idle');
     if (state === 'idle' && reason && !['stopped','viewer_stopped','hidden'].includes(reason)) { const n = document.getElementById('micNote'); if (n) n.textContent = reason === 'unavailable' ? 'الاستماع بالفرنساوي مش متاح لحسابك أو للمتصفح ده. قول الكلمة بصوت عالي وقارن بالصوت الأصلي.' : reason === 'not_granted' ? 'المايك مش مسموح. تقدر تسمح من صلاحيات الصفحة.' : 'المايك ما اشتغلش. جرب تاني.'; } });
 }
 function showHeard(){
@@ -1578,6 +1621,143 @@ function showHeard(){
   o.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}" style="text-align:center">سمعتك بتقول: <b class="fr">${esc(exState.heard || '')}</b><br>${ok ? 'ممتاز، نطقك اتفهم.' : 'لسه مش زي الأصل. اسمعها ببطء وجرب تاني.'}</div>`;
   if (ok) grade(exState.spk.key, true, 'speak');
 }
+
+// ================= read to speak: listen, shadow, read, track the words, then speak =================
+const RT = window.RTS || {};
+const RT_STEPS = [['🎧', 'سماع'], ['🔁', 'ترديد'], ['📖', 'قراءة'], ['▦', 'الكلمات'], ['🗣️', 'اتكلم']];
+let rt = null, rtMic = null;
+function rtRec(n){ P.rts ||= {}; return (P.rts[n] ||= { st: 0, unk: [], g: {}, ans: {} }); }
+const rtFound = (n, text) => { const t = ' ' + strip(text) + ' '; return (RT[n] ? RT[n].w : []).filter(w => new RegExp("(^|[^a-z])" + w[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t)); };
+function rtTick(n, list){
+  const R = rtRec(n); let added = 0;
+  list.forEach(w => { const c = R.g[w[0]] || 0; if (c < 5) { R.g[w[0]] = c + 1; added++; } });
+  if (added) scheduleSave(); return added;
+}
+const rtLine = (l) => l[1].split(' ').map(w => `<span class="rt-w" data-rw="${esc(w.replace(/[.,!?:;«»]/g, ''))}">${esc(w)}</span>`).join(' ');
+function renderRts(n){
+  stopStory(); bank('x' + n); bank('s' + n); bank('common');
+  const d = X.dialogues[n], R = rtRec(n), cfg = RT[n] || { w: [], q: [] };
+  rt = rt && rt.n === n ? rt : { n, playing: false, idx: -1, slow: false, show: false, tr: false };
+  const st = R.st;
+  const steps = `<div class="rt-steps" role="tablist">${RT_STEPS.map(([ic, l], k) => `<button class="rt-step ${k === st ? 'on' : ''} ${k < st ? 'done' : ''}" data-rst="${k}" role="tab" aria-selected="${k === st}"><span>${k < st ? '✓' : ic}</span>${l}</button>`).join('<i></i>')}</div>`;
+  const next = (label) => st < RT_STEPS.length - 1 ? `<div class="row" style="justify-content:flex-start;margin-top:14px"><button class="btn primary" data-rst="${st + 1}">${label || 'الخطوة الجاية'} ←</button></div>` : '';
+  const who = (l) => esc(d.who[l[0]][0]);
+  let body = '';
+  if (st === 0) {
+    body = `<div class="ex-card"><p class="muted" style="margin-top:0">اسمع الحوار كله من غير ما تقرا. حاول تفهم الفكرة العامة: مين بيتكلم وعن إيه. اسمعه مرتين أو تلاتة.</p>
+      <div class="toolbar"><button class="btn primary" data-ra="play">${rt.playing ? 'إيقاف' : '▶ شغّل'}</button><button class="btn" aria-pressed="${rt.slow}" data-ra="slow">ببطء</button><button class="btn" aria-pressed="${rt.show}" data-ra="show">${rt.show ? 'خبّي الكلام' : 'اعرض الكلام'}</button></div>
+      <div class="rt-text ${rt.show ? '' : 'blur'}">${d.lines.map((l, k) => `<p class="rt-l" data-rl="${k}"><b>${who(l)}:</b> <span class="fr">${esc(l[1])}</span></p>`).join('')}</div>
+      ${next()}</div>`;
+  } else if (st === 1) {
+    body = `<div class="ex-card"><p class="muted" style="margin-top:0">ردّد ورا كل جملة بنفس الطريقة والسرعة والنغمة. «ترديد تلقائي» بيشغّل الجملة ويسيبلك وقت تقولها. ${CAP.dict ? 'ولو دوست على المايك جنب الجملة، هيسمعك ويقولك نطقك قريب منها ولا لأ.' : ''}</p>
+      <div class="toolbar"><button class="btn primary" data-ra="shadow">${rt.playing ? 'إيقاف' : '🔁 ترديد تلقائي'}</button><button class="btn" aria-pressed="${rt.slow}" data-ra="slow">ببطء</button></div>
+      <div class="rt-text">${d.lines.map((l, k) => `<div class="rt-sh" data-rl="${k}"><button class="say ico" data-ra="line" data-k="${k}" aria-label="اسمع">${SPK}</button>${CAP.dict ? `<button class="say ico rt-mic" data-ra="mic-line" data-k="${k}" aria-label="سجّل">${MIC}</button>` : ''}<div><span class="fr">${esc(l[1])}</span><div class="muted small">${esc(l[2])}</div><div class="rt-res" id="rtres${k}"></div></div></div>`).join('')}</div>
+      ${next()}</div>`;
+  } else if (st === 2) {
+    const unk = R.unk || [];
+    body = `<div class="ex-card"><p class="muted" style="margin-top:0">اقرا الحوار بصوت عالي. أي كلمة مش عارفها دوس عليها: هتسمعها، ويظهر معناها، وتتحفظ في القايمة تحت.</p>
+      <div class="toolbar"><button class="btn" aria-pressed="${rt.tr}" data-ra="tr">الترجمة</button></div>
+      <div class="rt-text rt-read">${d.lines.map((l, k) => `<p class="rt-l"><b>${who(l)}:</b> <span class="fr">${rtLine(l).replace(/data-rw="([^"]*)"/g, (m, w) => m + (unk.includes(w) ? ' data-on="1"' : ''))}</span>${rt.tr ? `<br><span class="muted small">${esc(l[2])}</span>` : ''}</p>`).join('')}</div>
+      <h3 class="rt-h">كلمات مش عارفها (${unk.length})</h3>
+      <div class="chips">${unk.length ? unk.map(w => `<button class="chip" data-rw="${esc(w)}" data-on="1"><b class="fr">${esc(w)}</b> <span class="muted">${esc(glossOf(w) || '؟')}</span> ✕</button>`).join('') : '<span class="muted small">لسه مفيش. دوس على أي كلمة في الحوار.</span>'}</div>
+      ${next()}</div>`;
+  } else if (st === 3) {
+    const done = cfg.w.filter(w => (R.g[w[0]] || 0) >= 5).length;
+    body = `<div class="ex-card"><p class="muted" style="margin-top:0">دي أهم ${cfg.w.length} كلمات في الحصة. الهدف إنك تستخدم كل كلمة <b>5 مرات</b> في كلامك. المربعات بتتعلّم لوحدها لما تستخدم الكلمة في إجاباتك في الخطوة الجاية، وتقدر تعلّم بإيدك لو قلتها بصوتك.</p>
+      <table class="rt-grid"><thead><tr><th>الكلمة</th><th>استخدمتها</th><th></th></tr></thead><tbody>${cfg.w.map(w => { const c = R.g[w[0]] || 0, it = BY_KEY[w[0]];
+        return `<tr><td><button class="say ico" data-say="${esc(w[0])}" data-lang="fr" aria-label="اسمع">${SPK}</button> <b class="fr">${esc(w[2])}</b><div class="muted small">${esc(it ? it.ar : '')}</div></td>
+        <td><div class="rt-boxes">${[0,1,2,3,4].map(b => `<button class="rt-box ${b < c ? 'on' : ''}" data-rbox="${esc(w[0])}" data-b="${b}" aria-label="${b + 1}"></button>`).join('')}</div></td><td class="small ${c >= 5 ? 'rt-ok' : 'muted'}">${c}/5</td></tr>`; }).join('')}</tbody></table>
+      <p class="small muted">${done} من ${cfg.w.length} كلمات خلصتها.</p>
+      ${next('ابدأ تتكلم')}</div>`;
+  } else {
+    const ans = R.ans || {};
+    body = `<div class="ex-card"><p class="muted" style="margin-top:0">جاوب على كل سؤال بجملة كاملة، واستخدم كلمات الحصة. ${CAP.dict ? 'دوس على المايك وقول إجابتك بصوتك، أو اكتبها.' : 'قول إجابتك بصوت عالي واكتبها.'} ${CAP.sample ? 'وClaude هيصححلك.' : 'وبعدين قارن بالإجابة النموذجية.'}</p>
+      <div class="rt-wbar">${cfg.w.map(w => `<span class="chip ${(R.g[w[0]] || 0) >= 5 ? 'rt-done' : ''}"><span class="fr">${esc(w[2])}</span> ${R.g[w[0]] || 0}/5</span>`).join('')}</div>
+      ${cfg.q.map((q, k) => `<div class="rt-q" data-q="${k}">
+        <div class="row" style="justify-content:flex-start"><button class="say ico" data-ra="qsay" data-k="${k}" aria-label="اسمع السؤال">${SPK}</button><b class="fr" style="font-size:17px">${esc(q[0])}</b></div>
+        <div class="muted small">${esc(q[1])}</div>
+        <div class="rt-in"><textarea id="rtin${k}" rows="2" placeholder="…" dir="ltr">${esc(ans[k] || '')}</textarea>${CAP.dict ? `<button class="say ico rt-mic" data-ra="mic-ans" data-k="${k}" aria-label="قول إجابتك">${MIC}</button>` : ''}</div>
+        <div class="row" style="justify-content:flex-start"><button class="btn small primary" data-ra="check" data-k="${k}">${CAP.sample ? 'صحّحلي' : 'خلصت'}</button><button class="btn small" data-ra="model" data-k="${k}">الإجابة النموذجية</button></div>
+        <div class="rt-out" id="rtout${k}" hidden></div></div>`).join('')}
+      <p class="small muted" style="margin-bottom:0">خلصت؟ ارجع لخطوة الكلمات وشوف وصلت لفين، وكرّر الجلسة بكرة لحد ما كل كلمة توصل 5/5.</p></div>`;
+  }
+  $app.innerHTML = shell(n, 'p', `${pageHead(n, '🗣️ اقرا واتكلم', `<span>${esc(d.title)}</span>`)}
+    <p class="small muted" style="margin:-6px 0 12px">الطريقة: بتسمع، وتردد، وتقرا، وبعدين تستخدم الكلمات الجديدة في الكلام في نفس الجلسة. اللي بتدخّله لازم يطلع في كلامك.</p>
+    ${steps}${body}`);
+}
+async function rtRun(shadow){
+  const d = X.dialogues[rt.n]; const me = rt; me.playing = true; renderRts(me.n);
+  for (let k = 0; k < d.lines.length; k++) {
+    if (!me.playing || rt !== me) return;
+    document.querySelectorAll('[data-rl]').forEach(e => e.classList.toggle('now', +e.dataset.rl === k));
+    document.querySelector(`[data-rl="${k}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const t0 = Date.now();
+    await playX(me.n, 'd:' + k, d.lines[k][1], null, me.slow);
+    if (!me.playing) return;
+    await sleep(shadow ? Math.max(1500, (Date.now() - t0) * 1.3) : 450);
+  }
+  me.playing = false; if (location.hash === '#p' + me.n) renderRts(me.n);
+}
+function rtListen(onText, btn){
+  const d = CAP.dict; if (!d) return;
+  if (d.active()) { d.stop().catch(() => {}); return; }
+  document.querySelectorAll('.rt-mic.on').forEach(b => b.classList.remove('on'));
+  rtMic = { onText, btn, heard: '' }; btn.classList.add('on');
+  d.start({ language: 'fr' }).catch(() => { btn.classList.remove('on'); rtMic = null; toast('المايك ما اشتغلش. جرب تاني.'); });
+  setTimeout(() => { if (d.active()) d.stop().catch(() => {}); }, 9000);
+}
+function rtShowLine(k){
+  const d = X.dialogues[rt.n]; const o = document.getElementById('rtres' + k); if (!o || !rtMic) return;
+  const r = wordDiff(d.lines[k][1], rtMic.heard);
+  o.innerHTML = `<div class="answer-line fr">${r.html}</div><div class="small ${r.ok / r.n >= 0.7 ? 'rt-ok' : 'muted'}">${r.ok / r.n >= 0.7 ? 'ممتاز!' : 'قرّب أكتر من الأصل. اسمعها ببطء وجرب تاني.'} ${r.ok}/${r.n}</div>`;
+}
+async function rtCheck(k){
+  const n = rt.n, cfg = RT[n], q = cfg.q[k], R = rtRec(n);
+  const ta = document.getElementById('rtin' + k), out = document.getElementById('rtout' + k);
+  const text = ta.value.trim(); R.ans ||= {}; R.ans[k] = ta.value; scheduleSave();
+  out.hidden = false;
+  if (!text) { out.innerHTML = '<div class="q-err">قول أو اكتب إجابتك الأول.</div>'; return; }
+  const used = rtFound(n, text); const added = rtTick(n, used);
+  const usedHtml = used.length ? `<div class="small rt-ok">استخدمت: ${used.map(w => esc(w[2])).join('، ')}${added ? ' · اتعلّم في جدول الكلمات' : ''}</div>` : `<div class="small muted">ما استخدمتش كلمات من جدول الكلمات. حاول تدخّل واحدة.</div>`;
+  if (!CAP.sample) { out.innerHTML = usedHtml + `<div class="rt-model"><span class="muted small">إجابة نموذجية:</span> <b class="fr">${esc(q[2])}</b><div class="muted small">${esc(q[3])}</div></div>`; renderBar(n); return; }
+  out.innerHTML = usedHtml + '<div class="ai-out">بيفكر…</div>'; const box = out.querySelector('.ai-out');
+  const prompt = `أنت شريك مذاكرة لطالب مصري بيتعلم فرنساوي، مستواه A0 (مبتدئ). سأله السؤال ده: "${q[0]}" (${q[1]}).\nالطالب جاوب: """${text}"""\nكلمات الحصة اللي المفروض يستخدمها: ${cfg.w.map(w => w[2]).join(', ')}.\n\nرد بالعامية المصرية باختصار وبتشجيع، بالشكل ده بالظبط ومن غير Markdown:\n✔ الصح: (إجابته مصححة بالفرنساوي؛ لو صح قول إنها صح)\n✏️ الغلطات: (كل غلطة في سطر: الغلط ← الصح وليه في كلمتين؛ لو مفيش اكتب: مفيش)\n🗣️ قولها كده: (نسخة أطول شوية وطبيعية من إجابته، بالفرنساوي ومعناها)\n❓ سؤال كمان: (سؤال متابعة بسيط بالفرنساوي ومعناه، عشان يكمل كلام)`;
+  try { await CAP.sample(prompt, { cache: false, onText: ({ text }) => { box.innerHTML = richHtml(text); } }); }
+  catch(e){ box.textContent = (e.code === 'not_granted' ? 'الصفحة مش مسموح لها تستخدم Claude.' : e.code === 'rate_limited' ? 'طلبات كتير، استنى شوية.' : 'حصلت مشكلة.') + ' الإجابة النموذجية: ' + q[2]; }
+  renderBar(n);
+}
+function renderBar(n){
+  const bar = document.querySelector('.rt-wbar'); if (!bar) return; const R = rtRec(n);
+  bar.innerHTML = RT[n].w.map(w => `<span class="chip ${(R.g[w[0]] || 0) >= 5 ? 'rt-done' : ''}"><span class="fr">${esc(w[2])}</span> ${R.g[w[0]] || 0}/5</span>`).join('');
+}
+document.addEventListener('click', (e) => {
+  if (!/^#p\d+$/.test(location.hash) || !rt) return;
+  const t = e.target, n = rt.n, R = rtRec(n);
+  const stb = t.closest('[data-rst]'); if (stb) { rt.playing = false; stopAudio(); R.st = +stb.dataset.rst; scheduleSave(); renderRts(n); window.scrollTo(0, 0); return; }
+  const box = t.closest('[data-rbox]'); if (box) { const k = box.dataset.rbox, b = +box.dataset.b; R.g[k] = (R.g[k] || 0) > b ? b : b + 1; scheduleSave(); renderRts(n); return; }
+  const rw = t.closest('[data-rw]'); if (rw) {
+    const w = rw.dataset.rw; if (!w) return; R.unk ||= [];
+    if (rw.classList.contains('chip')) { R.unk = R.unk.filter(x => x !== w); scheduleSave(); renderRts(n); return; }
+    playX(n, 'p:' + w, w, null);
+    if (!R.unk.includes(w)) { R.unk.push(w); scheduleSave(); } else { toast(glossOf(w) || w); return; }
+    toast(w + ' = ' + (glossOf(w) || 'اتحفظت في القايمة')); renderRts(n); return;
+  }
+  const a = t.closest('[data-ra]'); if (!a) return;
+  const k = +a.dataset.k, d = X.dialogues[n];
+  switch (a.dataset.ra) {
+    case 'play': case 'shadow': if (rt.playing) { rt.playing = false; stopAudio(); renderRts(n); } else rtRun(a.dataset.ra === 'shadow'); break;
+    case 'slow': rt.slow = !rt.slow; renderRts(n); break;
+    case 'show': rt.show = !rt.show; renderRts(n); break;
+    case 'tr': rt.tr = !rt.tr; renderRts(n); break;
+    case 'line': rt.playing = false; playX(n, 'd:' + k, d.lines[k][1], a, rt.slow); break;
+    case 'qsay': speakFallback(RT[n].q[k][0], 'fr'); break;
+    case 'model': { const q = RT[n].q[k]; const o = document.getElementById('rtout' + k); o.hidden = false; o.innerHTML = `<div class="rt-model"><b class="fr">${esc(q[2])}</b> <button class="say ico" data-ra="msay" data-k="${k}" aria-label="اسمع">${SPK}</button><div class="muted small">${esc(q[3])}</div></div>`; break; }
+    case 'msay': speakFallback(RT[n].q[k][2], 'fr'); break;
+    case 'mic-line': rtListen(() => rtShowLine(k), a); break;
+    case 'mic-ans': rtListen((txt, fin) => { const ta = document.getElementById('rtin' + k); if (ta && fin) { ta.value = (ta.value.trim() + ' ' + txt).trim(); R.ans ||= {}; R.ans[k] = ta.value; scheduleSave(); } }, a); break;
+    case 'check': rtCheck(k); break;
+  }
+});
 
 // ================= events =================
 function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
@@ -1700,7 +1880,7 @@ document.addEventListener('input', (e) => { const m = { typeIn: 'qErr', dictIn: 
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-mm],.hub,[data-card]') && e.target === document.activeElement && !e.target.matches('input,textarea')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 let allRun = 0;
 async function playAll(list){ const me = ++allRun; for (const i of list) { if (me !== allRun) return; await play(i.key, 'fr', false); await sleep(400); } }
-window.addEventListener('hashchange', () => { quizState = null; openCard = null; if (dlg) dlg.playing = false; game = null; stopStory(); render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { if (rt) rt.playing = false; quizState = null; openCard = null; if (dlg) dlg.playing = false; game = null; stopStory(); render(); window.scrollTo(0, 0); });
 
 loadLocal(); T.left = P.pomo.work * 60; drawTimer(); render(); connect();
 })();
