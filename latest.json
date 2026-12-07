@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
-  "url": "https://github.com/Bakr922002/Barq-Updates/releases/latest/download/Barq-Setup.exe",
-  "notes": "⚠ الإصدارات قبل 2.0.0 ستتوقف عن العمل خلال أسبوع، يوم 5 ديسمبر 2026 — حدّث الآن. / Versions before 2.0.0 stop working within a week, on 5 December 2026 — update now.\n\nBarq 2.0.0: the CAD drawing is read as you drew it — multilines as exploded, beam marks inside a beam, the X in a void ignored, walls at their drawn length with closed corners; Link keeps every member as drawn and only draws the links (beams stop at the column face), Center to Center keeps its allowance; slabs always cut at beam level; Range/Connect joins what is inside the ring (move the ring with its handle); Create DXF is fast again; the Build check lists only Torsion and Transfer. From this version on Barq must always be the latest; versions before 2.0.0 stop on 5 December 2026."
+    "version":  "2.0.1",
+    "url":  "https://github.com/Bakr922002/Barq-Updates/releases/latest/download/Barq-Setup.exe",
+    "notes":  "Barq 2.0.1: links end on the column\u0027s true centre at Build (columns with more than four corners and planted columns included); wall openings kept on each wall piece; diaphragms named D-\u003cstorey\u003e; Move, Rotate and Mirror of a stair reach every storey; beam bar, stirrup and cover per section, column ties from 200 and never round one bar; a plan picture beside each Models table and a load plan beside Layer Loads; the ribbon slides on small or split screens and Build in ETABS stays last in the row; an upturned beam at a column\u0027s foot comes off its unbraced length."
 }
